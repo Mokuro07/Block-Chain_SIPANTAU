@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block title %}Beranda · SIPANTAU{% endblock %}
+{% block body %}
+
+<div class="kepala">
+  <p class="kepala__label">Bantuan sosial · pencatatan berantai</p>
+  <h1>Setiap bantuan tercatat sebagai blok yang bisa diperiksa siapa pun</h1>
+  <p class="kepala__isi">SIPANTAU mencatat permohonan bantuan sebagai blok ber-hash SHA-256 yang merantai ke blok
+  sebelumnya. Tidak ada tombol yang bisa menyembunyikan perubahan: kalau satu isi blok diubah, rantainya putus dan
+  halaman ini memberi tahu blok mana yang rusak.</p>
+</div>
+
+<section class="trust" aria-labelledby="trust-judul">
+  <h2 id="trust-judul" class="sr">Ringkasan kepercayaan</h2>
+  <div class="trust__grid">
+    <div class="trust__sel">
+      <span class="trust__angka">{{ v.jumlah }}</span>
+      <span class="trust__ket">blok tercatat</span>
+    </div>
+    <div class="trust__sel">
+      <span class="trust__angka">{% if terakhir %}#{{ terakhir.id }}{% else %}—{% endif %}</span>
+      <span class="trust__ket">blok terakhir</span>
+    </div>
+    <div class="trust__sel trust__sel--lebar">
+      <span class="trust__mono">{% if terakhir %}{{ terakhir.hash }}{% else %}belum ada blok{% endif %}</span>
+      <span class="trust__ket">hash blok terakhir</span>
+    </div>
+    <div class="trust__sel">
+      <span class="stamp {% if not v.valid %}stamp--bad{% endif %}">{% if v.valid %}Terverifikasi{% else %}Rusak{% endif %}</span>
+      <span class="trust__ket">{{ v.pesan }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="bagian" aria-labelledby="daftar-judul">
+  <div class="bagian__kepala">
+    <h2 id="daftar-judul">Pencatatan terakhir</h2>
+    <a class="tautan" href="{{ url_for('ledger') }}">Buka seluruh ledger</a>
+  </div>
+
+  {% if baris %}
+  <div class="gulir">
+  <table class="tabel">
+    <caption class="sr">Sepuluh pencatatan terakhir pada ledger</caption>
+    <thead>
+      <tr>
+        <th scope="col">Blok</th>
+        <th scope="col">Waktu</th>
+        <th scope="col">Penerima</th>
+        <th scope="col">Jenis</th>
+        <th scope="col" class="kanan">Nominal</th>
+        <th scope="col">Petugas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in baris[:10] %}
+      <tr>
+        <td><a class="tautan" href="{{ url_for('bukti', blok=b.id) }}">#{{ b.id }}</a></td>
+        <td class="mono">{{ b.ts }}</td>
+        <td>{{ b.nama }}<span class="sub">NIK {{ samar(b.nik) }}</span></td>
+        <td>{{ b.jenis }}</td>
+        <td class="kanan">{{ rupiah(b.nominal) }}</td>
+        <td>{{ b.petugas }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="kosong">
+    <p class="kosong__judul">Belum ada pencatatan</p>
+    <p>Ledger masih kosong. Permohonan pertama akan menjadi blok #1 dengan <span class="mono">prev_hash</span>
+    berisi 64 angka nol, penanda blok genesis.</p>
+    <a class="tombol" href="{{ url_for('ajukan') }}">Catat permohonan pertama</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

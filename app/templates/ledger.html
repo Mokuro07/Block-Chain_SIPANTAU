@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block title %}Ledger dan verifikasi · SIPANTAU{% endblock %}
+{% block body %}
+
+<div class="kepala">
+  <p class="kepala__label">Audit publik</p>
+  <h1>Ledger dan verifikasi rantai</h1>
+  <p class="kepala__isi">Server menghitung ulang hash setiap blok dari isi basis data, lalu membandingkannya dengan
+  hash yang tersimpan. Kolom terakhir memperlihatkan hasil kedua perhitungan itu berdampingan, tanpa perlu
+  mempercayai pengelola sistem.</p>
+</div>
+
+<section class="putusan" id="putusan" aria-labelledby="putusan-judul">
+  <h2 id="putusan-judul" class="sr">Hasil verifikasi</h2>
+  <div class="putusan__kiri">
+    <span class="stamp stamp--besar {% if not v.valid %}stamp--bad{% endif %}">
+      {% if v.valid %}Terverifikasi{% else %}Rantai rusak{% endif %}
+    </span>
+    <p class="putusan__pesan">{{ v.pesan }}</p>
+    {% if v.catatan %}<p class="putusan__catatan">{{ v.catatan }}</p>{% endif %}
+    <p class="putusan__ket">Verifikasi berjalan dari blok #1 sampai blok terakhir. Setiap blok harus lolos dua uji:
+    hash hasil hitung ulang sama dengan hash yang tersimpan, dan <span class="mono">prev_hash</span> sama dengan hash
+    blok sebelumnya.</p>
+    <p class="putusan__waktu">Diperiksa {{ waktu }} WIB</p>
+  </div>
+  <div class="putusan__kanan">
+    <p class="putusan__angka">{{ v.jumlah }}<span>blok diperiksa</span></p>
+    <div class="aksi aksi--rapat">
+      <form method="post" action="{{ url_for('demo_rusak') }}">
+        <button class="tombol tombol--garis" type="submit">Simulasi ubah nominal</button>
+      </form>
+      <form method="post" action="{{ url_for('demo_reset') }}">
+        <button class="tombol tombol--garis" type="submit">Reset demo</button>
+      </form>
+    </div>
+    <p class="bantu">Tombol simulasi mengubah satu nominal langsung di SQLite, melewati aplikasi, seperti yang
+    dilakukan penyusup. Lihat apa yang terjadi pada kolom hash di bawah.</p>
+  </div>
+</section>
+
+<section class="bagian" aria-labelledby="rantai-judul">
+  <div class="bagian__kepala">
+    <h2 id="rantai-judul">Rantai blok</h2>
+    <a class="tautan" href="{{ url_for('verifikasi_json') }}">Lihat hasil verifikasi sebagai JSON</a>
+  </div>
+
+  {% if baris %}
+  <div class="gulir">
+  <table class="tabel tabel--ledger">
+    <caption class="sr">Seluruh blok beserta hash tersimpan dan hash hasil hitung ulang</caption>
+    <thead>
+      <tr>
+        <th scope="col">Blok</th>
+        <th scope="col">Waktu</th>
+        <th scope="col">Penerima</th>
+        <th scope="col" class="kanan">Nominal</th>
+        <th scope="col">prev_hash</th>
+        <th scope="col">hash tersimpan</th>
+        <th scope="col">hash hitung ulang</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in baris %}
+      <tr{% if not b.ok %} class="baris--rusak"{% endif %}>
+        <td><a class="tautan" href="{{ url_for('bukti', blok=b.id) }}">#{{ b.id }}</a></td>
+        <td class="mono">{{ b.ts }}</td>
+        <td>{{ b.nama }}<span class="sub">{{ b.jenis }} · NIK {{ samar(b.nik) }}</span></td>
+        <td class="kanan">{{ rupiah(b.nominal) }}</td>
+        <td class="mono kecil">{{ b.prev_hash[:16] }}…</td>
+        <td class="mono kecil">{{ b.hash[:16] }}…</td>
+        <td class="mono kecil">{{ b.hash_ulang[:16] }}…</td>
+        <td>{% if b.ok %}<span class="status status--ok">Cocok</span>{% else %}<span class="status status--bad">{{ b.sebab }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="kosong">
+    <p class="kosong__judul">Ledger kosong</p>
+    <p>Belum ada blok yang bisa diverifikasi.</p>
+    <a class="tombol" href="{{ url_for('ajukan') }}">Catat permohonan</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

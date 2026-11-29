@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Tidak ditemukan · SIPANTAU{% endblock %}
+{% block body %}
+<div class="kepala">
+  <p class="kepala__label">Halaman tidak ditemukan</p>
+  <h1>{{ pesan }}</h1>
+  <p class="kepala__isi">Nomor blok yang diminta tidak ada pada rantai. Periksa nomor blok pada halaman ledger.</p>
+</div>
+<div class="aksi">
+  <a class="tombol" href="{{ url_for('ledger') }}">Buka ledger</a>
+</div>
+{% endblock %}

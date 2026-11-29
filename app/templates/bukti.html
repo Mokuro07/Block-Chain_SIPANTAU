@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Bukti blok #{{ b.id }} · SIPANTAU{% endblock %}
+{% block body %}
+
+<div class="kepala">
+  <p class="kepala__label">Bukti pencatatan</p>
+  <h1>Blok #{{ b.id }}</h1>
+  <p class="kepala__isi">Halaman ini bisa dibuka tanpa login oleh siapa pun. Isi di bawah sama dengan yang tercatat
+  di ledger, dan hash-nya bisa dihitung ulang sendiri dari delapan nilai yang ditampilkan.</p>
+</div>
+
+<section class="bukti {% if not b.ok %}bukti--rusak{% endif %}" aria-labelledby="bukti-judul">
+  <h2 id="bukti-judul" class="sr">Rincian blok</h2>
+  <div class="bukti__atas">
+    <span class="stamp {% if not b.ok %}stamp--bad{% endif %}">{% if b.ok %}Terverifikasi{% else %}Rusak{% endif %}</span>
+    <span class="bukti__waktu mono">{{ b.ts }}</span>
+  </div>
+
+  <dl class="rincian">
+    <div><dt>Penerima</dt><dd>{{ b.nama }}</dd></div>
+    <div><dt>NIK</dt><dd class="mono">{{ samar(b.nik) }}</dd></div>
+    <div><dt>Jenis bantuan</dt><dd>{{ b.jenis }}</dd></div>
+    <div><dt>Nominal</dt><dd>{{ rupiah(b.nominal) }}</dd></div>
+    <div><dt>Petugas pencatat</dt><dd>{{ b.petugas }}</dd></div>
+  </dl>
+
+  <p class="pratinjau__label">hash blok ini</p>
+  <p class="hash">{{ b.hash }}</p>
+  <p class="pratinjau__label">prev_hash (hash blok #{{ b.id - 1 }})</p>
+  <p class="hash">{{ b.prev_hash }}</p>
+
+  {% if not b.ok %}
+  <p class="galat">Hasil hitung ulang tidak sama dengan hash tersimpan: {{ b.sebab }}.</p>
+  {% endif %}
+</section>
+
+<div class="aksi">
+  <a class="tombol tombol--garis" href="{{ url_for('ledger') }}">Kembali ke ledger</a>
+  <a class="tombol tombol--garis" href="{{ url_for('ajukan') }}">Catat permohonan lain</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SIPANTAU{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#isi">Lompat ke isi halaman</a>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">SP</span>
+      <span class="brand__text">SIPANTAU
+        <small>Sistem Pencatatan Bantuan Sosial</small></span>
+    </div>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="{{ url_for('beranda') }}"{% if aktif == 'beranda' %} aria-current="page"{% endif %}>Beranda</a>
+      <a href="{{ url_for('ajukan') }}"{% if aktif == 'ajukan' %} aria-current="page"{% endif %}>Ajukan</a>
+      <a href="{{ url_for('ledger') }}"{% if aktif == 'ledger' %} aria-current="page"{% endif %}>Ledger</a>
+    </nav>
+  </div>
+</header>
+
+<main id="isi" class="wrap">
+{% block body %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>SIPANTAU · demo praktikum Rekayasa Blockchain. Seluruh nama dan NIK pada aplikasi ini adalah data contoh,
+    bukan data warga sebenarnya.</p>
+  </div>
+</footer>
+</body>
+</html>

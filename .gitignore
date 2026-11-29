@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# basis data dibuat otomatis saat aplikasi pertama dijalankan
+bantuan.db
+bantuan_cek.db
+
+# skrip kerja penyusunan laporan
+_work/
+
+# berkas template dari dosen
+Template Tugas 2026.docx
+
+# materi dari dosen
+*.pptx
+# berkas kunci Word
+~$*
+
+# laporan dikumpulkan terpisah, bukan bagian repositori kode
+*.docx
+*.pdf

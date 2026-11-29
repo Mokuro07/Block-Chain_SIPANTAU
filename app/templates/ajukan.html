@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block title %}Ajukan bantuan · SIPANTAU{% endblock %}
+{% block body %}
+
+<div class="kepala">
+  <p class="kepala__label">Formulir permohonan</p>
+  <h1>Ajukan bantuan sosial</h1>
+  <p class="kepala__isi">Isi data penerima. Begitu disimpan, data ini tidak bisa diubah lagi tanpa memutus rantai
+  blok, jadi periksa kembali sebelum menekan tombol simpan.</p>
+</div>
+
+<div class="dua">
+  <form class="form" method="post" action="{{ url_for('ajukan_simpan') }}" novalidate>
+    <div class="bidang">
+      <label for="nama">Nama penerima</label>
+      <input id="nama" name="nama" type="text" value="{{ isian.get('nama', '') }}"
+             autocomplete="off" {% if galat.get('nama') %}aria-invalid="true" aria-describedby="galat-nama"{% endif %}>
+      {% if galat.get('nama') %}<p class="galat" id="galat-nama">{{ galat.nama }}</p>{% endif %}
+    </div>
+
+    <div class="bidang">
+      <label for="nik">NIK</label>
+      <input id="nik" name="nik" type="text" inputmode="numeric" maxlength="16"
+             value="{{ isian.get('nik', '') }}" autocomplete="off"
+             {% if galat.get('nik') %}aria-invalid="true" aria-describedby="galat-nik"{% endif %}>
+      <p class="bantu">16 digit angka. Pada tabel publik NIK ditampilkan tersamar.</p>
+      {% if galat.get('nik') %}<p class="galat" id="galat-nik">{{ galat.nik }}</p>{% endif %}
+    </div>
+
+    <div class="bidang">
+      <label for="jenis">Jenis bantuan</label>
+      <select id="jenis" name="jenis"
+              {% if galat.get('jenis') %}aria-invalid="true" aria-describedby="galat-jenis"{% endif %}>
+        <option value="">Pilih jenis</option>
+        {% for k, n in jenis.items() %}
+        <option value="{{ k }}"{% if isian.get('jenis') == k %} selected{% endif %}>{{ k }} · {{ rupiah(n) }}</option>
+        {% endfor %}
+      </select>
+      {% if galat.get('jenis') %}<p class="galat" id="galat-jenis">{{ galat.jenis }}</p>{% endif %}
+    </div>
+
+    <div class="bidang">
+      <label for="nominal">Nominal disetujui (rupiah)</label>
+      <input id="nominal" name="nominal" type="text" inputmode="numeric"
+             value="{{ isian.get('nominal', '') }}" autocomplete="off"
+             {% if galat.get('nominal') %}aria-invalid="true" aria-describedby="galat-nominal"{% endif %}>
+      {% if galat.get('nominal') %}<p class="galat" id="galat-nominal">{{ galat.nominal }}</p>{% endif %}
+    </div>
+
+    <div class="bidang">
+      <label for="petugas">Petugas pencatat</label>
+      <select id="petugas" name="petugas"
+              {% if galat.get('petugas') %}aria-invalid="true" aria-describedby="galat-petugas"{% endif %}>
+        <option value="">Pilih petugas</option>
+        {% for p in petugas %}
+        <option value="{{ p }}"{% if isian.get('petugas') == p %} selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+      {% if galat.get('petugas') %}<p class="galat" id="galat-petugas">{{ galat.petugas }}</p>{% endif %}
+    </div>
+
+    <div class="aksi">
+      <button class="tombol" type="submit">Simpan sebagai blok #{{ nid }}</button>
+      <a class="tombol tombol--garis" href="{{ url_for('beranda') }}">Batal</a>
+    </div>
+  </form>
+
+  <aside class="pratinjau" aria-labelledby="pratinjau-judul">
+    <h2 id="pratinjau-judul">Yang akan dicatat ke ledger</h2>
+    <p class="pratinjau__ket">Delapan nilai ini disatukan dengan pemisah <span class="mono">|</span>, lalu di-hash
+    SHA-256. Urutannya tetap, jadi hasil hash selalu bisa dihitung ulang oleh siapa pun.</p>
+    <ol class="rule">
+      <li><span class="mono">id</span> blok baru: <strong>#{{ nid }}</strong></li>
+      <li><span class="mono">ts</span> waktu simpan (WIB)</li>
+      <li><span class="mono">nik</span> 16 digit</li>
+      <li><span class="mono">nama</span> penerima</li>
+      <li><span class="mono">jenis</span> bantuan</li>
+      <li><span class="mono">nominal</span> rupiah bulat</li>
+      <li><span class="mono">petugas</span> pencatat</li>
+      <li><span class="mono">prev_hash</span> hash blok terakhir</li>
+    </ol>
+    <p class="pratinjau__label">prev_hash yang akan dipakai</p>
+    <p class="hash">{{ prev }}</p>
+    <p class="pratinjau__ket">Mengubah satu karakter pada tujuh field di atas menghasilkan hash yang berbeda.
+    Menulis ulang hash blok ini memutus <span class="mono">prev_hash</span> blok berikutnya.</p>
+  </aside>
+</div>
+
+{% endblock %}
